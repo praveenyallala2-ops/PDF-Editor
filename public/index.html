@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Studio</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="/css/editor.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PDF Studio home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 2h7l5 5v15H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M14 2v6h6"/><path d="M8 15h8M8 18h5"/></svg>
+      </span>
+      <span>PDF <b>Studio</b></span>
+    </a>
+    <div class="topbar-divider"></div>
+    <div class="document-name">
+      <span id="documentTitle">Untitled document</span>
+      <small id="saveStatus">No changes</small>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-button" id="undoBtn" disabled title="Undo" aria-label="Undo">
+        <svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6"/></svg>
+      </button>
+      <button class="icon-button" id="redoBtn" disabled title="Redo" aria-label="Redo">
+        <svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a6 6 0 0 0-6 6"/></svg>
+      </button>
+      <label class="open-button" for="pdfInput">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+        Open PDF
+      </label>
+      <input id="pdfInput" type="file" accept="application/pdf" hidden>
+      <button id="downloadBtn" disabled class="download-button">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download
+      </button>
+    </div>
+  </header>
+
+  <main class="editor-shell">
+    <aside class="toolrail" aria-label="Editing tools">
+      <div class="toolrail-group">
+        <button data-tool="select" class="tool-button active" title="Select, edit, or drag text" aria-label="Select, edit, or drag text">
+          <svg viewBox="0 0 24 24"><path d="m5 3 13 9-6 1-3 6Z"/></svg>
+          <span>Select</span>
+        </button>
+        <button data-tool="text" class="tool-button" title="Add text" aria-label="Add text">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8 19h8"/></svg>
+          <span>Text</span>
+        </button>
+        <button data-tool="pen" class="tool-button" title="Draw" aria-label="Draw">
+          <svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="m14 7 3 3"/></svg>
+          <span>Draw</span>
+        </button>
+        <button data-tool="highlight" class="tool-button" title="Highlight" aria-label="Highlight">
+          <svg viewBox="0 0 24 24"><path d="m9 16-4 4 4-1 8-8-3-3Z"/><path d="m12 5 7 7"/></svg>
+          <span>Highlight</span>
+        </button>
+        <button data-tool="whiteout" class="tool-button" title="Whiteout" aria-label="Whiteout">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17 17 7"/></svg>
+          <span>Erase</span>
+        </button>
+      </div>
+      <div class="toolrail-separator"></div>
+      <div class="toolrail-group">
+        <button id="signatureBtn" class="tool-button" title="Signature" aria-label="Signature">
+          <svg viewBox="0 0 24 24"><path d="M3 17c3-1 4-5 5-5 2 0 0 6 3 6 3 0 4-9 6-9 2 0 1 7 4 8"/></svg>
+          <span>Sign</span>
+        </button>
+        <label class="tool-button" for="imageInput" title="Insert image" aria-label="Insert image">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+          <span>Image</span>
+        </label>
+        <input id="imageInput" type="file" accept="image/png,image/jpeg" hidden>
+      </div>
+    </aside>
+
+    <aside class="pages-panel">
+      <div class="pages-heading">
+        <div>
+          <strong>Pages</strong>
+          <span id="pageCount">0</span>
+        </div>
+        <button id="addPageBtn" class="tiny-button" title="Add blank page" aria-label="Add blank page">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div id="pageList"></div>
+    </aside>
+
+    <section class="workarea">
+      <div class="formatbar">
+        <div class="format-group">
+          <label class="color-control" title="Color">
+            <span>Color</span>
+            <input id="colorInput" type="color" value="#202020">
+          </label>
+          <label class="size-control" title="Stroke size">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
+            <input id="sizeInput" type="range" min="1" max="36" value="16">
+          </label>
+        </div>
+        <div class="format-divider"></div>
+        <input id="filenameInput" value="edited-document.pdf" aria-label="Download filename">
+        <div class="format-spacer"></div>
+        <div class="zoom-control">
+          <button id="zoomOutBtn" aria-label="Zoom out">−</button>
+          <span id="zoomLabel">125%</span>
+          <button id="zoomInBtn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <div id="welcome" class="welcome">
+          <div class="welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 2h7l5 5v15H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          </div>
+          <h1>Open a PDF to start editing</h1>
+          <p>Annotate, draw, add text and signatures, then export a polished document.</p>
+          <label class="welcome-button" for="pdfInput">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+            Choose PDF
+          </label>
+          <span class="hint">PDF up to 25 MB · or drag and drop anywhere</span>
+        </div>
+
+        <div id="pageWrap" class="page-wrap" hidden>
+          <div class="canvas-stack">
+            <canvas id="pdfCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+          <div class="pager">
+            <button id="prevBtn" class="pager-arrow" aria-label="Previous page">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span id="pageLabel">Page 1 of 1</span>
+            <button id="nextBtn" class="pager-arrow" aria-label="Next page">
+              <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="pager-divider"></div>
+            <button id="rotateBtn" class="pager-button" title="Rotate page">
+              <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            </button>
+            <button id="deletePageBtn" class="pager-button danger" title="Delete page">
+              <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6"/><path d="M10 10v7M14 10v7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="signatureDialog">
+    <div class="dialog-heading">
+      <div>
+        <strong>Draw your signature</strong>
+        <span>Use your mouse or touchscreen</span>
+      </div>
+      <button id="cancelSignature" class="dialog-close" aria-label="Close">×</button>
+    </div>
+    <canvas id="signatureCanvas" width="500" height="180"></canvas>
+    <div class="dialog-actions">
+      <button id="clearSignature" class="dialog-secondary">Clear</button>
+      <button id="applySignature" class="dialog-primary">Insert signature</button>
+    </div>
+  </dialog>
+  <dialog id="textEditDialog">
+    <div class="dialog-heading">
+      <div>
+        <strong>Edit document text</strong>
+        <span id="textEditHint">Replace the selected text</span>
+      </div>
+      <button id="cancelTextEdit" class="dialog-close" aria-label="Close">×</button>
+    </div>
+    <textarea id="textEditInput" rows="4" aria-label="Text to replace"></textarea>
+    <div class="text-edit-options">
+      <label>
+        Text size
+        <input id="textEditSize" type="range" min="4" max="72" step="0.1" value="16">
+      </label>
+      <label>
+        Color
+        <input id="textEditColor" type="color" value="#202020">
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button id="cancelTextEditAction" class="dialog-secondary">Cancel</button>
+      <button id="applyTextEdit" class="dialog-primary">Replace text</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/js/editor.js"></script>
+</body>
+</html>
