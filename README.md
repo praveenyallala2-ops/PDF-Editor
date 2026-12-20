@@ -2,6 +2,16 @@
 
 A browser-based PDF editor built with Node.js, Express, PDF.js, and pdf-lib. It supports page previews, text annotations and replacement, moving text, drawing, highlighting, whiteout, images and signatures, page rotation/insertion/deletion, undo/redo, and PDF export.
 
+**Live demo:** [Open PDF Studio](https://pdf-studio-i0ng.onrender.com/)
+
+## Screenshots
+
+The workspace screenshot uses a generated sample PDF.
+
+![PDF Studio home screen](docs/screenshots/editor-home.png)
+
+![PDF Studio editing a sample PDF](docs/screenshots/editor-workspace.png)
+
 ## Requirements
 
 - Node.js 18 or newer
@@ -41,6 +51,7 @@ Fully offline operation is **not supported yet**. The browser scripts are fetche
 ## Deploy on Render
 
 The repository includes a Render Blueprint in `render.yaml`.
+The live app is available at [pdf-studio-i0ng.onrender.com](https://pdf-studio-i0ng.onrender.com/).
 
 1. Sign in to [Render](https://render.com/) and connect your GitHub account if prompted.
 2. Choose **New + → Blueprint**, select `praveenyallala2-ops/PDF-Editor`, and deploy the `main` branch.
