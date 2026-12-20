@@ -38,6 +38,16 @@ The phone and computer must be connected to the same local network. The network 
 
 Fully offline operation is **not supported yet**. The browser scripts are fetched from CDNs, so the editor cannot load those dependencies without internet. Bundling PDF.js and pdf-lib with the application is required before the editor can be used without internet. Access from a phone also requires a local network or hotspot to connect the phone to the computer.
 
+## Deploy on Render
+
+The repository includes a Render Blueprint in `render.yaml`.
+
+1. Sign in to [Render](https://render.com/) and connect your GitHub account if prompted.
+2. Choose **New + → Blueprint**, select `praveenyallala2-ops/PDF-Editor`, and deploy the `main` branch.
+3. Render reads `render.yaml`, installs dependencies, starts the Express server, and checks `/health`. After deployment, open the service URL shown in the Render dashboard.
+
+The Blueprint uses Render's free web-service plan. Its filesystem is temporary: uploaded originals may be removed when the service restarts or redeploys. The app does not currently use persistent object storage, so do not treat it as permanent or private document storage.
+
 ## Folder structure
 ```text
 pdf-studio/
